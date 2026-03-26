@@ -36,10 +36,23 @@ export const getAnalytics = (): Analytics => {
   return data ? JSON.parse(data) : { visitors: [], formSubmissions: [] };
 };
 
-// Save analytics to localStorage
+// Storage limits - auto cleanup when exceeded
+const MAX_VISITORS = 1000;
+const MAX_SUBMISSIONS = 1000;
+
+// Save analytics to localStorage with auto-cleanup
 const saveAnalytics = (analytics: Analytics) => {
-  if (typeof window === "undefined") return;
-  localStorage.setItem("manmeshi_analytics", JSON.stringify(analytics));
+  if (typeof window === \"undefined\") return;
+  
+  // Auto-cleanup: keep only latest 1000 entries (removes oldest)
+  if (analytics.visitors.length > MAX_VISITORS) {
+    analytics.visitors = analytics.visitors.slice(-MAX_VISITORS);
+  }
+  if (analytics.formSubmissions.length > MAX_SUBMISSIONS) {
+    analytics.formSubmissions = analytics.formSubmissions.slice(-MAX_SUBMISSIONS);
+  }
+  
+  localStorage.setItem(\"manmeshi_analytics\", JSON.stringify(analytics));
 };
 
 // Track visitor
